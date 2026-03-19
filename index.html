@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ariosto e l'Orlando Furioso – Lezione Interattiva</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1c1c2e;--paper:#faf8f3;--cream:#f0ece0;
+  --teal:#0d9488;--teal2:#0f766e;--teallt:#ccfbf1;
+  --coral:#e85d40;--coral2:#c2410c;--corallt:#fff0eb;
+  --amber:#d97706;--amberlt:#fef3c7;
+  --blue:#1d4ed8;--bluelt:#dbeafe;
+  --grape:#7c3aed;--grapelt:#ede9fe;
+  --green:#16a34a;--greenlt:#dcfce7;
+  --gold:#b45309;--goldlt:#fef9c3;
+  --shadow-lg:0 20px 60px rgba(28,28,46,.18)
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Nunito',sans-serif;background:var(--ink);color:var(--ink);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:
+  radial-gradient(ellipse 80% 60% at 15% 10%,#1a0a2e 0%,transparent 60%),
+  radial-gradient(ellipse 60% 80% at 85% 90%,#0d6e5e 0%,transparent 50%),
+  radial-gradient(ellipse 50% 50% at 50% 50%,#1c1c2e 0%,#0f0a1e 100%);
+  z-index:-1}
+.app{max-width:860px;margin:0 auto;padding:24px 16px 60px}
+
+/* HEADER */
+.header{text-align:center;padding:48px 24px 36px;color:#fff}
+.header-chip{display:inline-flex;align-items:center;gap:8px;background:rgba(180,83,9,.25);border:1px solid rgba(180,83,9,.5);border-radius:40px;padding:6px 18px;font-size:.75rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#fcd34d;margin-bottom:20px}
+.header h1{font-family:'Baloo 2',cursive;font-size:clamp(2.2rem,7vw,3.8rem);font-weight:800;line-height:1.1;background:linear-gradient(135deg,#fff 30%,#fcd34d);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:12px}
+.header-sub{font-size:1.1rem;color:rgba(255,255,255,.7);font-weight:600}
+
+/* PROGRESS */
+.progress-bar-wrap{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:50px;padding:10px 20px;margin:0 0 28px;display:flex;align-items:center;gap:14px;color:rgba(255,255,255,.8);font-size:.82rem;font-weight:800}
+.bar-track{flex:1;height:6px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden}
+.bar-fill{height:100%;background:linear-gradient(90deg,#b45309,#fcd34d);border-radius:99px;transition:width .6s cubic-bezier(.4,0,.2,1);width:0%}
+
+/* DOTS */
+.dots{display:flex;justify-content:center;gap:7px;margin-bottom:24px;flex-wrap:wrap}
+.dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.2);cursor:pointer;transition:all .25s}
+.dot.active{background:#fcd34d;transform:scale(1.5)}
+.dot.visited{background:rgba(252,211,77,.45)}
+
+/* SLIDES */
+.slide{background:var(--paper);border-radius:28px;overflow:hidden;box-shadow:var(--shadow-lg);display:none;animation:pop .45s cubic-bezier(.34,1.56,.64,1);position:relative}
+.slide.active{display:block}
+@keyframes pop{from{opacity:0;transform:scale(.95) translateY(16px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.slide-accent{height:8px;width:100%}
+.accent-teal{background:linear-gradient(90deg,var(--teal),#2dd4bf)}
+.accent-coral{background:linear-gradient(90deg,var(--coral),#f97316)}
+.accent-amber{background:linear-gradient(90deg,var(--amber),#fbbf24)}
+.accent-blue{background:linear-gradient(90deg,var(--blue),#60a5fa)}
+.accent-grape{background:linear-gradient(90deg,var(--grape),#a78bfa)}
+.accent-green{background:linear-gradient(90deg,var(--green),#4ade80)}
+.accent-gold{background:linear-gradient(90deg,#b45309,#fcd34d)}
+.slide-body{padding:36px 40px 40px}
+@media(max-width:600px){.slide-body{padding:24px 20px 28px}}
+.slide-tag{display:inline-flex;align-items:center;gap:6px;border-radius:40px;padding:4px 14px;font-size:.7rem;font-weight:900;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:14px}
+.tag-teal{background:var(--teallt);color:var(--teal2)}
+.tag-coral{background:var(--corallt);color:var(--coral2)}
+.tag-amber{background:var(--amberlt);color:var(--amber)}
+.tag-blue{background:var(--bluelt);color:var(--blue)}
+.tag-grape{background:var(--grapelt);color:var(--grape)}
+.tag-green{background:var(--greenlt);color:var(--green)}
+.tag-gold{background:var(--goldlt);color:var(--gold)}
+.slide-num{position:absolute;top:22px;right:28px;font-family:'Baloo 2',cursive;font-size:1.3rem;font-weight:700;color:rgba(28,28,46,.15)}
+.slide h2{font-family:'Baloo 2',cursive;font-size:clamp(1.5rem,4.5vw,2.2rem);font-weight:800;color:var(--ink);line-height:1.2;margin-bottom:10px}
+.slide p{font-size:1rem;line-height:1.75;color:#444;margin-bottom:14px}
+.slide p:last-child{margin-bottom:0}
+
+/* DEF BOX */
+.def-box{background:linear-gradient(135deg,#fef9c3,#fde68a);border-left:5px solid var(--amber);border-radius:14px;padding:20px 24px;margin:20px 0}
+.def-box .def-label{font-size:.68rem;font-weight:900;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:6px;display:block}
+.def-box p{font-size:1.05rem;font-weight:700;color:#78350f;margin:0;line-height:1.6}
+
+/* ICON GRID */
+.icon-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:14px;margin:20px 0}
+.icon-card{border-radius:18px;padding:20px 16px;text-align:center;transition:transform .2s;cursor:default;border:2px solid transparent}
+.icon-card:hover{transform:translateY(-5px)}
+.ic-teal{background:var(--teallt);border-color:#99f6e4}
+.ic-coral{background:var(--corallt);border-color:#fdba74}
+.ic-amber{background:var(--amberlt);border-color:#fde68a}
+.ic-blue{background:var(--bluelt);border-color:#93c5fd}
+.ic-grape{background:var(--grapelt);border-color:#c4b5fd}
+.icon-card .big-icon{font-size:2.6rem;display:block;margin-bottom:8px}
+.icon-card .ic-title{font-weight:800;font-size:.95rem;color:var(--ink);margin-bottom:4px}
+.icon-card .ic-sub{font-size:.8rem;font-weight:600;color:#666}
+
+/* STEPS */
+.steps{display:flex;flex-direction:column;gap:12px;margin:24px 0}
+.step{display:flex;align-items:stretch;border-radius:18px;overflow:hidden;box-shadow:0 3px 12px rgba(0,0,0,.07);transition:transform .2s,box-shadow .2s}
+.step:hover{transform:translateX(6px);box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.step-num{min-width:62px;display:flex;align-items:center;justify-content:center;font-family:'Baloo 2',cursive;font-size:1.8rem;font-weight:800;color:#fff;flex-shrink:0}
+.step-content{padding:16px 20px;flex:1}
+.step-content h4{font-size:1rem;font-weight:900;margin-bottom:4px}
+.step-content p{font-size:.88rem;color:#555;margin:0;line-height:1.55}
+.step-content .eg{display:inline-block;margin-top:7px;background:rgba(0,0,0,.05);border-radius:8px;padding:5px 12px;font-size:.8rem;font-style:italic;color:#666}
+
+/* VIDEO */
+.video-section{margin:22px 0}
+.video-badge{display:inline-flex;align-items:center;gap:7px;background:#dc2626;color:#fff;padding:8px 18px;border-radius:40px;font-size:.78rem;font-weight:900;letter-spacing:1px;text-transform:uppercase;margin-bottom:12px}
+.video-frame{border-radius:18px;overflow:hidden;box-shadow:0 16px 48px rgba(0,0,0,.25);position:relative;padding-top:56.25%;background:#000}
+.video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:none}
+.video-note{margin-top:12px;background:var(--amberlt);border-radius:12px;padding:12px 18px;font-size:.88rem;font-weight:700;color:#78350f}
+.note-area{background:var(--cream);border:2px solid #d1c9b0;border-radius:12px;padding:14px;width:100%;min-height:90px;font-family:'Nunito',sans-serif;font-size:.95rem;resize:vertical;color:var(--ink);outline:none;transition:border-color .2s;margin-top:10px}
+.note-area:focus{border-color:var(--amber)}
+
+/* PERSONAGGI */
+.personaggi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:22px 0}
+.pg-card{border-radius:20px;padding:20px 18px;border:2px solid transparent;transition:transform .2s,box-shadow .2s;cursor:pointer}
+.pg-card:hover{transform:translateY(-5px);box-shadow:0 10px 28px rgba(0,0,0,.12)}
+.pg-card.open{box-shadow:0 10px 28px rgba(0,0,0,.15)}
+.pg-icon{font-size:2.8rem;display:block;margin-bottom:10px}
+.pg-name{font-family:'Baloo 2',cursive;font-weight:800;font-size:1.1rem;margin-bottom:4px}
+.pg-ruolo{font-size:.78rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;opacity:.75}
+.pg-desc{font-size:.85rem;font-weight:600;line-height:1.55;color:#555;display:none;margin-top:8px;padding-top:8px;border-top:1px dashed rgba(0,0,0,.1)}
+.pg-card.open .pg-desc{display:block}
+.pg-hint{font-size:.75rem;font-weight:700;opacity:.5;margin-top:6px}
+.pg-1{background:#fef3c7;border-color:#fde68a}.pg-1 .pg-name{color:#92400e}
+.pg-2{background:#dbeafe;border-color:#93c5fd}.pg-2 .pg-name{color:#1e3a8a}
+.pg-3{background:#fce7f3;border-color:#f9a8d4}.pg-3 .pg-name{color:#831843}
+.pg-4{background:#ccfbf1;border-color:#99f6e4}.pg-4 .pg-name{color:#0f766e}
+.pg-5{background:#ede9fe;border-color:#c4b5fd}.pg-5 .pg-name{color:#4c1d95}
+
+/* MAPPA */
+.mappa-wrap{margin:20px 0;display:flex;flex-direction:column;align-items:center;gap:16px}
+.mappa-center-node{background:linear-gradient(135deg,#1c1c2e,#374151);color:#fff;padding:16px 32px;border-radius:50px;font-family:'Baloo 2',cursive;font-weight:800;font-size:1.15rem;box-shadow:0 8px 28px rgba(28,28,46,.35)}
+.mappa-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
+.mappa-node{border-radius:16px;padding:16px;border:2px solid transparent}
+.mn-teal{background:var(--teallt);border-color:#99f6e4}
+.mn-coral{background:var(--corallt);border-color:#fdba74}
+.mn-amber{background:var(--amberlt);border-color:#fde68a}
+.mn-blue{background:var(--bluelt);border-color:#93c5fd}
+.mn-grape{background:var(--grapelt);border-color:#c4b5fd}
+.mappa-node h5{font-weight:900;font-size:.95rem;margin-bottom:6px}
+.mn-teal h5{color:var(--teal2)}.mn-coral h5{color:var(--coral2)}.mn-amber h5{color:var(--amber)}.mn-blue h5{color:var(--blue)}.mn-grape h5{color:var(--grape)}
+.mappa-node ul{padding-left:16px;font-size:.82rem;font-weight:600;color:#555;line-height:1.7}
+.mappa-bottom{background:var(--grapelt);border:2px solid #c4b5fd;border-radius:50px;padding:12px 28px;font-weight:900;font-size:.92rem;color:var(--grape);text-align:center}
+
+/* TESTO LETTERARIO */
+.testo-container{background:var(--cream);border:2px dashed #c9c0a8;border-radius:18px;padding:26px 28px;margin:20px 0;font-size:.95rem;line-height:1.85;color:#333}
+.testo-container p{margin-bottom:14px}
+.testo-container p:last-child{margin-bottom:0}
+.testo-title{font-family:'Baloo 2',cursive;font-weight:800;font-size:1.1rem;color:var(--ink);margin-bottom:6px;display:block}
+.testo-sub{font-size:.78rem;font-weight:700;color:#888;margin-bottom:18px;display:block;font-style:italic}
+.hl{display:inline;padding:2px 7px;border-radius:5px;font-weight:700}
+.hl-scoperta{background:#fef9c3;color:#713f12}
+.hl-follia{background:#fecdd3;color:#881337}
+.hl-luna{background:#e0e7ff;color:#3730a3}
+.hl-ironia{background:#d1fae5;color:#065f46}
+.legenda{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.leg-item{display:flex;align-items:center;gap:6px;font-size:.78rem;font-weight:800}
+.leg-dot{width:14px;height:14px;border-radius:4px;flex-shrink:0}
+
+/* TEMI */
+.temi-table{width:100%;border-collapse:separate;border-spacing:0 7px;margin:16px 0}
+.temi-table th{padding:8px 16px;text-align:left;font-size:.7rem;letter-spacing:2px;text-transform:uppercase;color:#999;font-weight:800}
+.temi-table td{padding:13px 18px;font-size:.92rem}
+.temi-table tr td:first-child{border-radius:12px 0 0 12px;font-weight:800;min-width:180px}
+.temi-table tr td:last-child{border-radius:0 12px 12px 0}
+.tr1 td{background:var(--amberlt);color:#78350f}
+.tr2 td{background:var(--corallt);color:#7c2d12}
+.tr3 td{background:var(--teallt);color:#0f766e}
+.tr4 td{background:var(--bluelt);color:#1e40af}
+.tr5 td{background:var(--grapelt);color:#5b21b6}
+
+/* QUIZ */
+.quiz-block{border-radius:18px;padding:22px;margin-bottom:18px}
+.quiz-block:last-child{margin-bottom:0}
+.qb-amber{background:var(--amberlt)}
+.qb-teal{background:var(--teallt)}
+.qb-blue{background:var(--bluelt)}
+.qb-coral{background:var(--corallt)}
+.quiz-q{font-size:1rem;font-weight:800;color:var(--ink);margin-bottom:14px}
+.quiz-opts{display:flex;flex-direction:column;gap:9px}
+.qopt{background:#fff;border:2px solid rgba(0,0,0,.1);border-radius:10px;padding:13px 18px;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:700;font-size:.9rem;text-align:left;transition:all .2s;color:var(--ink)}
+.qopt:hover:not(:disabled){border-color:var(--amber);background:var(--amberlt)}
+.qopt.ok{background:var(--greenlt);border-color:var(--green);color:#14532d}
+.qopt.fail{background:#fee2e2;border-color:#ef4444;color:#7f1d1d}
+.quiz-fb{margin-top:12px;padding:11px 16px;border-radius:10px;font-weight:800;font-size:.88rem;display:none}
+.quiz-fb.show{display:block}
+.quiz-fb.ok-fb{background:var(--greenlt);color:var(--green)}
+.quiz-fb.fail-fb{background:#fee2e2;color:#b91c1c}
+
+/* ATTIVITÀ */
+.attivita{background:var(--greenlt);border:2px solid #86efac;border-radius:18px;padding:22px 24px;margin:20px 0}
+.attivita h4{color:var(--green);font-weight:900;font-size:1.05rem;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.attivita p{color:#166534;font-size:.9rem;margin-bottom:8px}
+
+/* SCELTA TEMA FINALE */
+.tema-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+.tema-card{border-radius:16px;padding:18px 14px;text-align:center;cursor:pointer;border:2px solid transparent;transition:all .2s}
+.tema-card:hover{transform:translateY(-4px);box-shadow:0 8px 20px rgba(0,0,0,.1)}
+.tema-card.selected{border-color:var(--green)!important;box-shadow:0 0 0 3px #bbf7d0}
+.tc-1{background:#ede9fe;border-color:#c4b5fd}
+.tc-2{background:#fef9c3;border-color:#fde047}
+.tc-3{background:#fce7f3;border-color:#f9a8d4}
+.tc-4{background:#dbeafe;border-color:#93c5fd}
+.tema-card .tema-icon{font-size:2rem;display:block;margin-bottom:7px}
+.tema-card .tema-name{font-weight:800;font-size:.88rem;color:var(--ink)}
+.tema-banner{background:var(--greenlt);border:2px solid var(--green);border-radius:12px;padding:12px 18px;font-weight:800;color:var(--green);font-size:.92rem;margin-bottom:14px;display:none}
+
+/* CHECKLIST */
+.checklist{list-style:none;margin:14px 0 0}
+.checklist li{display:flex;align-items:center;gap:13px;padding:12px 16px;margin-bottom:8px;background:#fff;border:2px solid #e5e7eb;border-radius:12px;font-weight:700;font-size:.92rem;cursor:pointer;transition:all .2s;user-select:none;color:var(--ink)}
+.checklist li:hover{border-color:var(--amber)}
+.checklist li.chk{background:var(--greenlt);border-color:var(--green);color:#14532d}
+.chk-box{width:22px;height:22px;border-radius:6px;border:2px solid #d1d5db;display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0;transition:all .2s;background:#fff}
+.checklist li.chk .chk-box{background:var(--green);border-color:var(--green);color:#fff}
+
+/* INFO BOX */
+.info-box{border-radius:14px;padding:18px 22px;margin:16px 0;font-size:.92rem;font-weight:700}
+.ib-amber{background:var(--amberlt);color:#78350f;border-left:4px solid var(--amber)}
+.ib-teal{background:var(--teallt);color:#134e4a;border-left:4px solid var(--teal)}
+.ib-coral{background:var(--corallt);color:#7c2d12;border-left:4px solid var(--coral)}
+.ib-grape{background:var(--grapelt);color:#4c1d95;border-left:4px solid var(--grape)}
+.ib-gold{background:var(--goldlt);color:#78350f;border-left:4px solid var(--gold)}
+
+/* FINALE */
+.final-area{text-align:center;padding:10px 0 20px}
+.stars{font-size:2.8rem;margin:20px 0 10px;letter-spacing:6px;animation:float 2s ease-in-out infinite alternate}
+@keyframes float{from{transform:translateY(0)}to{transform:translateY(-8px)}}
+.congrats{font-family:'Baloo 2',cursive;font-size:clamp(1.4rem,4vw,2rem);font-weight:800;color:var(--ink);margin-bottom:10px}
+.final-badge{display:inline-block;background:linear-gradient(135deg,#b45309,#fcd34d);color:#1c1c2e;padding:18px 40px;border-radius:20px;font-weight:900;font-size:1.2rem;box-shadow:0 8px 28px rgba(180,83,9,.35);margin:18px 0}
+.recap{background:var(--cream);border-radius:16px;padding:20px 24px;margin:20px 0;text-align:left}
+.recap h4{font-weight:900;color:var(--ink);margin-bottom:12px}
+.recap-steps{display:flex;flex-direction:column;gap:8px}
+.rs{display:flex;align-items:center;gap:12px;font-size:.9rem;font-weight:700;color:#444}
+.rs-num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.85rem;color:#fff;flex-shrink:0}
+
+/* UTILS */
+.divider{height:1px;background:#e5e7eb;margin:20px 0}
+.em-teal{color:var(--teal2);font-weight:900}
+.em-grape{color:var(--grape);font-weight:900}
+.em-amber{color:var(--amber);font-weight:900}
+.em-blue{color:var(--blue);font-weight:900}
+.em-coral{color:var(--coral2);font-weight:900}
+.em-gold{color:var(--gold);font-weight:900}
+
+/* NAV */
+.nav-btns{display:flex;justify-content:space-between;gap:12px;margin-top:22px}
+.btn{padding:13px 28px;border:none;border-radius:50px;font-family:'Nunito',sans-serif;font-weight:800;font-size:.95rem;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:7px}
+.btn-back{background:rgba(255,255,255,.12);color:rgba(255,255,255,.85);border:1px solid rgba(255,255,255,.2)}
+.btn-back:hover{background:rgba(255,255,255,.22)}
+.btn-next{background:linear-gradient(135deg,#b45309,#fcd34d);color:#1c1c2e;margin-left:auto;box-shadow:0 6px 20px rgba(180,83,9,.4)}
+.btn-next:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(180,83,9,.5)}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-chip">⚔️ Italiano · II Media</div>
+  <h1>Ariosto e l'Orlando Furioso</h1>
+  <p class="header-sub">Un cavaliere, una principessa, un pizzico di follia 🌙</p>
+</div>
+
+<div class="progress-bar-wrap">
+  <span>📜</span>
+  <div class="bar-track"><div class="bar-fill" id="barFill"></div></div>
+  <span id="barTxt">Sezione 1 di 10</span>
+</div>
+<div class="dots" id="dots"></div>
+
+<!-- ══════════════════════════════════════════
+     S1 — INTRODUZIONE: CHI ERA ARIOSTO?
+══════════════════════════════════════════ -->
+<div class="slide active" id="s1">
+  <div class="slide-accent accent-gold"></div>
+  <div class="slide-body">
+    <span class="slide-num">1 / 10</span>
+    <div class="slide-tag tag-gold">🔍 Introduzione</div>
+    <h2>Chi era Ludovico Ariosto?</h2>
+    <p>Immagina di dover scrivere un poema lunghissimo per il tuo "capo" — il signore che ti paga lo stipendio — e allo stesso tempo di voler raccontare la storia <em>più fantastica, ironica e avventurosa</em> che tu abbia mai immaginato. Ariosto ci riuscì!</p>
+    <div class="def-box">
+      <span class="def-label">📌 Chi era</span>
+      <p><strong>Ludovico Ariosto</strong> (1474–1533) è stato un poeta italiano del <strong>Rinascimento</strong>, nato a Reggio Emilia. Visse e lavorò alla corte degli <strong>Este a Ferrara</strong>, dove scrisse la sua opera più famosa: l'<strong>Orlando Furioso</strong>, un poema cavalleresco di 46 canti.</p>
+    </div>
+    <p>La sua vita fu divisa tra il servizio ai potenti e la sua vera passione: la scrittura. Lavorò per anni come diplomatico e governatore, ma ogni momento libero lo dedicava al suo poema.</p>
+    <div class="icon-grid">
+      <div class="icon-card ic-amber"><span class="big-icon">🏰</span><div class="ic-title">La corte degli Este</div><div class="ic-sub">Ferrara, centro del Rinascimento</div></div>
+      <div class="icon-card ic-teal"><span class="big-icon">📜</span><div class="ic-title">46 canti</div><div class="ic-sub">38.736 versi in ottave</div></div>
+      <div class="icon-card ic-coral"><span class="big-icon">⚔️</span><div class="ic-title">Poema cavalleresco</div><div class="ic-sub">Cavalieri, magie e battaglie</div></div>
+      <div class="icon-card ic-grape"><span class="big-icon">😄</span><div class="ic-title">L'ironia</div><div class="ic-sub">Ride dei suoi stessi eroi</div></div>
+    </div>
+    <div class="info-box ib-amber">💡 <strong>Lo sapevi?</strong> Ariosto lavorò all'Orlando Furioso per oltre 10 anni, pubblicandolo nel 1516 e poi rivedendolo più volte fino alla versione definitiva del 1532 — l'anno prima di morire.</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     S2 — VIDEO: LA VITA DI ARIOSTO
+══════════════════════════════════════════ -->
+<div class="slide" id="s2">
+  <div class="slide-accent accent-coral"></div>
+  <div class="slide-body">
+    <span class="slide-num">2 / 10</span>
+    <div class="slide-tag tag-coral">🎬 Video Lezione 1</div>
+    <h2>Guarda: la vita di Ariosto!</h2>
+    <p>Prima di leggere il poema, dobbiamo capire <strong>chi era Ariosto e in quale mondo viveva</strong>. Guarda questo video e prendi appunti! ✏️</p>
+    <div class="video-section">
+      <div class="video-badge">▶ Video 1 — Ariosto e il Rinascimento</div>
+      <div class="video-frame">
+        <iframe src="https://www.youtube.com/embed/LPMpBFBCkDM" title="Ariosto - vita e opere" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+      <div class="video-note">✏️ <strong>Mentre guardi, annotati:</strong> Dove nacque Ariosto? Per chi lavorava? Come si chiama il suo poema più famoso?</div>
+    </div>
+    <div class="attivita">
+      <h4>📓 I tuoi appunti dal video</h4>
+      <p>Scrivi qui le informazioni principali che hai sentito:</p>
+      <textarea class="note-area" placeholder="Ariosto nacque a… e visse a…&#10;Il suo protettore era…&#10;Il Rinascimento è un periodo in cui…"></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     S3 — IL GENERE CAVALLERESCO
+══════════════════════════════════════════ -->
+<div class="slide" id="s3">
+  <div class="slide-accent accent-amber"></div>
+  <div class="slide-body">
+    <span class="slide-num">3 / 10</span>
+    <div class="slide-tag tag-amber">🏰 Il Genere</div>
+    <h2>Cos'è un poema cavalleresco?</h2>
+    <p>Prima di entrare nell'Orlando Furioso, capiamo il <span class="em-amber">genere letterario</span>. Pensa ai film di supereroi: i cavalieri medievali erano i loro equivalenti nell'immaginario dell'epoca!</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num" style="background:linear-gradient(135deg,#1d4ed8,#60a5fa);">1</div>
+        <div class="step-content" style="background:#dbeafe;">
+          <h4 style="color:#1e3a8a;">⚔️ Gli eroi: i cavalieri</h4>
+          <p>Sono guerrieri fortissimi al servizio di un re (Carlo Magno). Combattono nemici, difendono il regno e cercano avventure. Il più famoso è <strong>Orlando</strong>.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num" style="background:linear-gradient(135deg,#d97706,#fbbf24);">2</div>
+        <div class="step-content" style="background:#fef3c7;">
+          <h4 style="color:#78350f;">💕 L'amore cortese</h4>
+          <p>I cavalieri si innamorano di dame bellissime e irraggiungibili. L'amore li rende forti... o li fa impazzire! Angelica è l'oggetto d'amore impossibile del poema.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num" style="background:linear-gradient(135deg,#7c3aed,#a78bfa);">3</div>
+        <div class="step-content" style="background:#ede9fe;">
+          <h4 style="color:#4c1d95;">✨ La magia e il meraviglioso</h4>
+          <p>Ci sono maghi, castelli incantati, oggetti magici e creature fantastiche come l'<strong>ippogrifo</strong> (metà aquila, metà cavallo). La magia è ovunque!</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num" style="background:linear-gradient(135deg,#0d9488,#2dd4bf);">4</div>
+        <div class="step-content" style="background:#ccfbf1;">
+          <h4 style="color:#0f766e;">😏 L'ironia di Ariosto</h4>
+          <p>Ariosto aggiunge qualcosa di nuovo: <strong>ride dei suoi stessi eroi</strong>. Sa che queste storie sono fantastiche e lo fa capire al lettore con un sorriso. È come se l'autore strizzasse l'occhio al lettore.</p>
+        </div>
+      </div>
+    </div>
+    <div class="info-box ib-teal">🎯 <strong>Collegamento moderno:</strong> I cavalieri di Carlo Magno sono come i supereroi Marvel — hanno poteri straordinari, combattono il male, ma anche amori complicati e debolezze umane. Solo che Ariosto ci aggiunge pure l'ironia!</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     S4 — VIDEO: L'ORLANDO FURIOSO
+══════════════════════════════════════════ -->
+<div class="slide" id="s4">
+  <div class="slide-accent accent-teal"></div>
+  <div class="slide-body">
+    <span class="slide-num">4 / 10</span>
+    <div class="slide-tag tag-teal">🎬 Video Lezione 2</div>
+    <h2>Guarda: l'Orlando Furioso spiegato!</h2>
+    <p>Questo video ti racconta la <span class="em-teal">trama principale</span> del poema: chi sono i personaggi, cosa succede e perché è così importante. Fondamentale prima della lezione sul testo!</p>
+    <div class="video-section">
+      <div class="video-badge">▶ Video 2 — L'Orlando Furioso</div>
+      <div class="video-frame">
+        <iframe src="https://www.youtube.com/embed/AixL_OHbmyc" title="Orlando Furioso spiegazione" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+      <div class="video-note">🧠 <strong>Attenzione a:</strong> Perché Orlando perde il senno? Chi va sulla Luna e perché? Chi è Bradamante?</div>
+    </div>
+    <div class="attivita">
+      <h4>✏️ Riflessione dopo il video</h4>
+      <p>In una frase sola: qual è secondo te il tema principale dell'Orlando Furioso?</p>
+      <textarea class="note-area" placeholder="Secondo me, il tema principale è… perché nel video ho visto che…"></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     S5 — I PERSONAGGI (interattivo)
+══════════════════════════════════════════ -->
+<div class="slide" id="s5">
+  <div class="slide-accent accent-grape"></div>
+  <div class="slide-body">
+    <span class="slide-num">5 / 10</span>
+    <div class="slide-tag tag-grape">🎭 I Personaggi</div>
+    <h2>I protagonisti: clicca per scoprirli!</h2>
+    <p>Il poema ha <span class="em-grape">decine di personaggi</span> intrecciati. Ecco i cinque più importanti. <strong>Clicca su ogni carta</strong> per leggere la loro descrizione!</p>
+    <div class="personaggi-grid">
+      <div class="pg-card pg-1" onclick="togglePg(this)">
+        <span class="pg-icon">😤</span>
+        <div class="pg-name">Orlando</div>
+        <div class="pg-ruolo" style="color:#92400e;">Il protagonista</div>
+        <div class="pg-desc">Il più grande paladino di Carlo Magno. È fortissimo, coraggioso e leale. Ma è perdutamente innamorato di Angelica, che non lo ama. Quando scopre che lei ha sposato un altro, <strong>perde completamente il senno</strong> e impazzisce, diventando una furia distruttrice. La sua follia è il cuore del poema.</div>
+        <div class="pg-hint">👆 Clicca per saperne di più</div>
+      </div>
+      <div class="pg-card pg-2" onclick="togglePg(this)">
+        <span class="pg-icon">👸</span>
+        <div class="pg-name">Angelica</div>
+        <div class="pg-ruolo" style="color:#1e3a8a;">La principessa</div>
+        <div class="pg-desc">Principessa del Catai (Cina), bellissima e intelligente. Tutti i cavalieri la vogliono, ma lei <strong>non vuole nessuno di loro</strong>. Scappa continuamente dai suoi pretendenti — finché non si innamora di Medoro, un giovane soldato ferito di umili origini. Non è una vittima passiva: è lei che sceglie.</div>
+        <div class="pg-hint">👆 Clicca per saperne di più</div>
+      </div>
+      <div class="pg-card pg-3" onclick="togglePg(this)">
+        <span class="pg-icon">⚔️</span>
+        <div class="pg-name">Bradamante</div>
+        <div class="pg-ruolo" style="color:#831843;">La guerriera</div>
+        <div class="pg-desc">Una donna che combatte in armatura come un cavaliere, <strong>forte quanto i migliori paladini</strong>. È innamorata di Ruggiero, un guerriero saraceno, e la sua storia d'amore è l'opposto di quella di Orlando: tenace, fedele e con un lieto fine. Per l'epoca, un personaggio femminile così era rivoluzionario.</div>
+        <div class="pg-hint">👆 Clicca per saperne di più</div>
+      </div>
+      <div class="pg-card pg-4" onclick="togglePg(this)">
+        <span class="pg-icon">🦅</span>
+        <div class="pg-name">Astolfo</div>
+        <div class="pg-ruolo" style="color:#0f766e;">Il paladino stravagante</div>
+        <div class="pg-desc">Paladino inglese un po' scatterbrained, cavalca l'<strong>ippogrifo</strong> (cavallo alato). È lui che, nel momento più famoso del poema, <strong>vola sulla Luna</strong> per recuperare il senno di Orlando dentro un'ampollina. La Luna in Ariosto è il luogo dove finiscono tutte le cose perdute dagli uomini sulla Terra.</div>
+        <div class="pg-hint">👆 Clicca per saperne di più</div>
+      </div>
+      <div class="pg-card pg-5" onclick="togglePg(this)">
+        <span class="pg-icon">🧙</span>
+        <div class="pg-name">Ruggiero</div>
+        <div class="pg-ruolo" style="color:#4c1d95;">Il guerriero saraceno</div>
+        <div class="pg-desc">Guerriero saraceno (musulmano) di nobile origine, è il <strong>futuro antenato della famiglia Este</strong> — i signori di Ariosto. Amato da Bradamante, alla fine del poema si converte al Cristianesimo e la sposa. Ariosto lo inserì per fare un omaggio ai suoi protettori, ma lo rese anche un personaggio nobile e complesso.</div>
+        <div class="pg-hint">👆 Clicca per saperne di più</div>
+      </div>
+    </div>
+    <div class="info-box ib-grape">🌟 <strong>Trucco per ricordare:</strong> Orlando = il cuore spezzato · Angelica = tutti la vogliono, lei no · Bradamante = la guerriera · Astolfo = il matto sulla Luna · Ruggiero = il saraceno che si converte.</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     S6 — MAPPA MENTALE DEI TEMI
+══════════════════════════════════════════ -->
+<div class="slide" id="s6">
+  <div class="slide-accent accent-blue"></div>
+  <div class="slide-body">
+    <span class="slide-num">6 / 10</span>
+    <div class="slide-tag tag-blue">🗺️ Schema Temi</div>
+    <h2>I grandi temi: la mappa mentale</h2>
+    <p>L'Orlando Furioso non è solo una storia di cavalieri. Ariosto esplora <span class="em-blue">grandi temi universali</span>. Ecco lo schema da tenere sempre con te:</p>
+    <div class="mappa-wrap">
+      <div class="mappa-center-node">⚔️ ORLANDO FURIOSO</div>
+      <div class="mappa-row">
+        <div class="mappa-node mn-coral">
+          <h5>❤️ Amore</h5>
+          <ul>
+            <li>Folle e non corrisposto (Orlando)</li>
+            <li>Romantico e fedele (Bradamante)</li>
+            <li>Libero e scelto (Angelica)</li>
+          </ul>
+        </div>
+        <div class="mappa-node mn-amber">
+          <h5>⚔️ Guerra</h5>
+          <ul>
+            <li>Cristiani vs. Saraceni</li>
+            <li>Vista con ironia da Ariosto</li>
+            <li>I guerrieri hanno debolezze</li>
+          </ul>
+        </div>
+        <div class="mappa-node mn-grape">
+          <h5>✨ Magia e meraviglia</h5>
+          <ul>
+            <li>L'ippogrifo (cavallo alato)</li>
+            <li>Castelli incantati</li>
+            <li>Il viaggio sulla Luna</li>
+          </ul>
+        </div>
+        <div class="mappa-node mn-teal">
+          <h5>👩 Ruolo della donna</h5>
+          <ul>
+            <li>Bradamante: donna guerriera</li>
+            <li>Angelica: donna autonoma</li>
+            <li>Rivoluzionario per l'epoca!</li>
+          </ul>
+        </div>
+      </div>
+      <div class="mappa-bottom">😏 IRONIA DEL NARRATORE → Ariosto parla al lettore, sorride e prende le distanze dai suoi eroi</div>
+    </div>
+    <div class="info-box ib-blue">📌 <strong>Da ricordare:</strong> l'ironia è la grande novità di Ariosto. Gli eroi epici (come Achille nell'Iliade) erano serissimi. Orlando è anche lui serissimo... ma Ariosto ce lo racconta con un mezzo sorriso. È lui il primo a non prenderlo sul serio!</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     S7 — TESTO ADATTATO: LA FOLLIA DI ORLANDO
+══════════════════════════════════════════ -->
+<div class="slide" id="s7">
+  <div class="slide-accent accent-coral"></div>
+  <div class="slide-body">
+    <span class="slide-num">7 / 10</span>
+    <div class="slide-tag tag-coral">📖 Lettura</div>
+    <h2>Leggi: la follia di Orlando</h2>
+    <p>Ecco la scena più famosa del poema, adattata in prosa moderna. Leggi con attenzione e riconosci i <strong>colori evidenziati</strong> — ognuno indica qualcosa di diverso!</p>
+    <div class="testo-container">
+      <span class="testo-title">La follia di Orlando</span>
+      <span class="testo-sub">Liberamente adattato dal Canto XXIII dell'Orlando Furioso (1532) · Versione per la scuola media</span>
+      <p><strong>La scoperta.</strong> <span class="hl hl-scoperta">Orlando cavalcava nella foresta quando vide un albero sul cui tronco erano incise delle lettere. Si avvicinò, e le riconobbe: "Angelica" e "Medoro", intrecciati insieme. Il cuore gli si strinse nel petto, ma si ripeté che doveva esserci un errore. Si guardò attorno: sulle rocce, le stesse parole. Sulle querce, le stesse parole. Cercò di convincersi che erano state scritte da qualcun altro. "Non può essere lei," si disse. Ma nel fondo del cuore sapeva già la verità.</span></p>
+      <p><strong>La notte senza dormire.</strong> Si fermò in un paesino, e il pastore che lo ospitò aveva visto i due innamorati con i propri occhi. Con voce ingenua e tranquilla, l'uomo raccontò tutto: come Medoro fosse arrivato ferito, come Angelica lo avesse curato, come si fossero innamorati. <span class="hl hl-ironia">Orlando ascoltò tutto senza dire una parola. Ringraziò, andò nella sua stanza, chiuse la porta. E lì, solo, si sgretolò.</span></p>
+      <p><strong>La follia.</strong> <span class="hl hl-follia">All'alba, Orlando uscì di corsa nel bosco. Qualcosa dentro di lui si era spezzato durante quella notte. Cominciò a camminare senza meta. Poi a correre. Poi a urlare. Vide un albero con quei nomi incisi e lo abbatté con le mani nude. Vide una roccia e la spaccò. Gettò via l'armatura. Gettò via la spada. Non era più il valoroso Orlando, il paladino di Carlo Magno. Era solo un uomo che aveva perso la cosa più importante del mondo.</span></p>
+      <p><strong>Il viaggio sulla Luna.</strong> <span class="hl hl-luna">Il cugino di Orlando, Astolfo, scoprì che il senno del cavaliere — la sua ragione, la sua saggezza — era volato fino alla Luna. Montò sull'ippogrifo e volò fin lassù. Sulla Luna trovò un'ampollina di vetro. Sopra c'era scritto: "Senno di Orlando". La prese, tornò sulla Terra, e riuscì a fargliela annusare. Orlando tornò in sé lentamente, come ci si sveglia da un lungo sogno. Ma qualcosa, da qualche parte, era rimasto sulla Luna.</span></p>
+    </div>
+    <div class="legenda">
+      <div class="leg-item"><div class="leg-dot" style="background:#fef9c3;"></div><span style="color:#713f12;">La scoperta</span></div>
+      <div class="leg-item"><div class="leg-dot" style="background:#d1fae5;"></div><span style="color:#065f46;">L'ironia del narratore</span></div>
+      <div class="leg-item"><div class="leg-dot" style="background:#fecdd3;"></div><span style="color:#881337;">La follia</span></div>
+      <div class="leg-item"><div class="leg-dot" style="background:#e0e7ff;"></div><span style="color:#3730a3;">Il viaggio sulla Luna</span></div>
+    </div>
+    <div class="info-box ib-coral" style="margin-top:16px;">🔎 <strong>Esercizio:</strong> Trova nel testo almeno 2 esempi di iperbole (esagerazione). Esempio: "abbatté l'albero con le mani nude" — è davvero possibile?</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     S8 — I TEMI IN DETTAGLIO
+══════════════════════════════════════════ -->
+<div class="slide" id="s8">
+  <div class="slide-accent accent-amber"></div>
+  <div class="slide-body">
+    <span class="slide-num">8 / 10</span>
+    <div class="slide-tag tag-amber">🎨 Stile e Temi</div>
+    <h2>Lo stile di Ariosto: cosa lo rende unico?</h2>
+    <p>Ariosto è famoso non solo per <em>cosa</em> racconta, ma per <em>come</em> lo racconta. Ecco le sue caratteristiche principali:</p>
+    <table class="temi-table">
+      <tr><th>Caratteristica</th><th>Cosa significa</th></tr>
+      <tr class="tr1"><td>😏 L'ironia</td><td>Ariosto si mette in scena come narratore e commenta gli eventi con distacco divertito. Sa che le sue storie sono fantastiche e lo fa capire.</td></tr>
+      <tr class="tr2"><td>🔀 Le trame intrecciate</td><td>Il poema racconta decine di storie allo stesso tempo, interrotte e riprese. Quando una scena è al culmine, il narratore dice "ma lasciamo questo e torniamo a..."</td></tr>
+      <tr class="tr3"><td>🎼 L'ottava rima</td><td>Il metro classico del poema cavalleresco: strofe di 8 versi, schema ABABABCC. Musicale e perfettamente equilibrata.</td></tr>
+      <tr class="tr4"><td>🌍 Il meraviglioso</td><td>Elementi fantastici trattati come normali: l'ippogrifo, la Luna abitata, gli anelli magici. Il lettore accetta tutto con naturalezza.</td></tr>
+      <tr class="tr5"><td>💬 Il narratore visibile</td><td>Ariosto parla direttamente al lettore, si rivolge alle donne, chiede comprensione. Rompe la "quarta parete" della letteratura.</td></tr>
+    </table>
+    <div class="attivita">
+      <h4>🤔 Rifletti: il narratore visibile</h4>
+      <p>Conosci altri libri, film o serie TV in cui il personaggio o il narratore parla direttamente al pubblico? (Deadpool? Ferris Bueller? Fleabag?)</p>
+      <textarea class="note-area" placeholder="Un esempio che conosco è… e assomiglia all'ironia di Ariosto perché…"></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     S9 — QUIZ INTERATTIVO
+══════════════════════════════════════════ -->
+<div class="slide" id="s9">
+  <div class="slide-accent accent-grape"></div>
+  <div class="slide-body">
+    <span class="slide-num">9 / 10</span>
+    <div class="slide-tag tag-grape">🧠 Quiz</div>
+    <h2>Metti alla prova le tue conoscenze!</h2>
+    <p>Quattro domande su Ariosto e l'Orlando Furioso. Se sbagli, la risposta corretta si illumina in verde!</p>
+
+    <div class="quiz-block qb-amber">
+      <div class="quiz-q">❓ Domanda 1 — Perché Orlando perde il senno?</div>
+      <div class="quiz-opts">
+        <button class="qopt" data-correct="false" data-msg="❌ Orlando non perde mai una battaglia — è il più forte. Il problema è il cuore!" data-qid="q1">Perde una battaglia contro i Saraceni</button>
+        <button class="qopt" data-correct="true"  data-msg="✅ Esatto! Scopre che Angelica si è innamorata di Medoro e lo ha sposato. Il dolore lo fa impazzire." data-qid="q1">Scopre che Angelica ama un altro (Medoro)</button>
+        <button class="qopt" data-correct="false" data-msg="❌ Non è un incantesimo. La sua follia nasce dal dolore amoroso, non dalla magia." data-qid="q1">Viene colpito da un incantesimo di un mago</button>
+        <button class="qopt" data-correct="false" data-msg="❌ Carlo Magno è il suo re e protettore. Non lo tradisce." data-qid="q1">Viene tradito da Carlo Magno</button>
+      </div>
+      <div class="quiz-fb" id="q1"></div>
+    </div>
+
+    <div class="quiz-block qb-teal">
+      <div class="quiz-q">❓ Domanda 2 — Chi va sulla Luna e perché?</div>
+      <div class="quiz-opts">
+        <button class="qopt" data-correct="false" data-msg="❌ Orlando in quel momento è pazzo e corre per i boschi. Non può andare sulla Luna!" data-qid="q2">Orlando, per dimenticare Angelica</button>
+        <button class="qopt" data-correct="false" data-msg="❌ Angelica parte per il Catai (Cina) con Medoro, non va sulla Luna." data-qid="q2">Angelica, per nascondersi da tutti i cavalieri</button>
+        <button class="qopt" data-correct="true"  data-msg="✅ Perfetto! Astolfo vola sulla Luna con l'ippogrifo e trova il senno di Orlando in un'ampollina." data-qid="q2">Astolfo, per recuperare il senno di Orlando</button>
+        <button class="qopt" data-correct="false" data-msg="❌ Ruggiero vola sull'ippogrifo in altri episodi, ma non va sulla Luna." data-qid="q2">Ruggiero, per cercare Bradamante</button>
+      </div>
+      <div class="quiz-fb" id="q2"></div>
+    </div>
+
+    <div class="quiz-block qb-coral">
+      <div class="quiz-q">❓ Domanda 3 — Cosa rende Bradamante un personaggio rivoluzionario per l'epoca?</div>
+      <div class="quiz-opts">
+        <button class="qopt" data-correct="false" data-msg="❌ La magia era comune nel poema. Altre figure come Alcina usano la magia. Non è questo il punto." data-qid="q3">Sa usare la magia</button>
+        <button class="qopt" data-correct="true"  data-msg="✅ Esatto! Nel '500 una donna guerriera che combatte alla pari degli uomini era un'idea rivoluzionaria." data-qid="q3">È una donna che combatte come un cavaliere</button>
+        <button class="qopt" data-correct="false" data-msg="❌ Angelica è la principessa. Bradamante è una guerriera cristiana, non una principessa straniera." data-qid="q3">È una principessa straniera venuta dall'Oriente</button>
+        <button class="qopt" data-correct="false" data-msg="❌ Bradamante è fedele a Ruggiero, non fugge da tutti. È Angelica che scappa dai pretendenti!" data-qid="q3">Rifiuta tutti gli uomini e vive sola</button>
+      </div>
+      <div class="quiz-fb" id="q3"></div>
+    </div>
+
+    <div class="quiz-block qb-blue" style="background:#dbeafe;">
+      <div class="quiz-q">❓ Domanda 4 — Qual è la grande novità dello stile di Ariosto rispetto agli altri poemi?</div>
+      <div class="quiz-opts">
+        <button class="qopt" data-correct="false" data-msg="❌ Le trame intrecciate erano già presenti in Boiardo. Non è la novità principale." data-qid="q4">Usa trame con molti personaggi intrecciati</button>
+        <button class="qopt" data-correct="false" data-msg="❌ L'ottava rima era già usata da Boccaccio e Boiardo prima di lui." data-qid="q4">Inventa il metro dell'ottava rima</button>
+        <button class="qopt" data-correct="true"  data-msg="✅ Bravissimo! L'ironia del narratore — che parla al lettore e sorride dei propri eroi — è la vera firma di Ariosto." data-qid="q4">L'ironia: il narratore parla al lettore e sorride dei suoi eroi</button>
+        <button class="qopt" data-correct="false" data-msg="❌ Ariosto non rinuncia al meraviglioso — anzi, ci sono ippogrifo, maghi e castelli incantati!" data-qid="q4">Elimina tutti gli elementi magici e fantastici</button>
+      </div>
+      <div class="quiz-fb" id="q4"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     S10 — ATTIVITÀ FINALE
+══════════════════════════════════════════ -->
+<div class="slide" id="s10">
+  <div class="slide-accent accent-green"></div>
+  <div class="slide-body">
+    <span class="slide-num">10 / 10</span>
+    <div class="slide-tag tag-green">✍️ Attività Finale</div>
+    <h2>Ora tocca a te scrivere!</h2>
+    <p>Scegli uno dei compiti creativi qui sotto. Usa la checklist per controllare che non manchi nulla!</p>
+    <div class="tema-grid">
+      <div class="tema-card tc-1" onclick="scegliTema(this,'Riassumi la scena della follia di Orlando in 10 righe')"><span class="tema-icon">📝</span><div class="tema-name">Riassumi la follia di Orlando</div></div>
+      <div class="tema-card tc-2" onclick="scegliTema(this,'Riscrivi la scena di Orlando in chiave moderna (oggi, sui social)')"><span class="tema-icon">📱</span><div class="tema-name">Orlando oggi: sui social!</div></div>
+      <div class="tema-card tc-3" onclick="scegliTema(this,'Scrivi la scena dal punto di vista di Angelica: cosa pensa lei?')"><span class="tema-icon">👸</span><div class="tema-name">La storia dal punto di vista di Angelica</div></div>
+      <div class="tema-card tc-4" onclick="scegliTema(this,'Descrivi Astolfo sulla Luna: cosa vede? Cosa trova oltre al senno di Orlando?')"><span class="tema-icon">🌙</span><div class="tema-name">Astolfo sulla Luna: cosa trova?</div></div>
+    </div>
+    <div class="tema-banner" id="temaBanner">✅ Compito scelto: <span id="temaLabel"></span></div>
+
+    <p style="font-weight:800;color:var(--green);margin-bottom:4px;margin-top:16px;">✅ Checklist — clicca ogni voce quando la completi:</p>
+    <ul class="checklist">
+      <li onclick="toggleChk(this)"><div class="chk-box">✓</div>Ho riletto il testo adattato della lezione 7 prima di scrivere</li>
+      <li onclick="toggleChk(this)"><div class="chk-box">✓</div>Ho scelto il personaggio su cui voglio concentrarmi</li>
+      <li onclick="toggleChk(this)"><div class="chk-box">✓</div>Ho scritto almeno 8–10 righe complete</li>
+      <li onclick="toggleChk(this)"><div class="chk-box">✓</div>Ho usato almeno 3 aggettivi per descrivere i sentimenti del personaggio</li>
+      <li onclick="toggleChk(this)"><div class="chk-box">✓</div>Ho fatto riferimento ad almeno un elemento del poema (la follia / la Luna / la guerra)</li>
+      <li onclick="toggleChk(this)"><div class="chk-box">✓</div>Ho riletto il mio testo e corretto gli errori di ortografia</li>
+      <li onclick="toggleChk(this)"><div class="chk-box">✓</div>Ho scritto il nome del personaggio che ho scelto e il titolo del mio testo</li>
+    </ul>
+
+    <div class="divider"></div>
+
+    <div class="final-area">
+      <div class="stars">⚔️🌙✨</div>
+      <div class="congrats">Complimenti! Hai completato la lezione!</div>
+      <div class="recap">
+        <h4>📋 Riepilogo finale — cosa ricordare su Ariosto e l'Orlando Furioso</h4>
+        <div class="recap-steps">
+          <div class="rs"><div class="rs-num" style="background:#b45309;">1</div>Ariosto visse nel Rinascimento alla corte degli Este a Ferrara (1474–1533)</div>
+          <div class="rs"><div class="rs-num" style="background:#0d9488;">2</div>L'Orlando Furioso è un poema cavalleresco di 46 canti in ottava rima</div>
+          <div class="rs"><div class="rs-num" style="background:#d97706;">3</div>Orlando impazzisce d'amore per Angelica, che ha scelto Medoro</div>
+          <div class="rs"><div class="rs-num" style="background:#7c3aed;">4</div>Astolfo vola sulla Luna con l'ippogrifo e recupera il senno di Orlando</div>
+          <div class="rs"><div class="rs-num" style="background:#1d4ed8;">5</div>Bradamante è una guerriera: personaggio femminile rivoluzionario per l'epoca</div>
+          <div class="rs"><div class="rs-num" style="background:#0f766e;">6</div>La grande novità di Ariosto: l'ironia del narratore che parla al lettore</div>
+        </div>
+      </div>
+      <div class="final-badge">🏰 Benvenuto/a nel mondo dell'Orlando Furioso!</div>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav-btns">
+  <button class="btn btn-back" id="btnBack" onclick="go(-1)" style="display:none;">← Indietro</button>
+  <button class="btn btn-next" id="btnNext" onclick="go(1)">Avanti →</button>
+</div>
+
+</div><!-- /app -->
+
+<script>
+const TOTAL = 10;
+let cur = 1;
+
+// Build dots
+const dotsEl = document.getElementById('dots');
+for (let i = 1; i <= TOTAL; i++) {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i === 1 ? ' active' : '');
+  d.onclick = () => jump(i);
+  dotsEl.appendChild(d);
+}
+
+function render() {
+  document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+  document.getElementById('s' + cur).classList.add('active');
+  document.querySelectorAll('.dot').forEach((d, i) => {
+    d.classList.remove('active', 'visited');
+    if (i + 1 === cur) d.classList.add('active');
+    else if (i + 1 < cur) d.classList.add('visited');
+  });
+  const pct = (cur - 1) / (TOTAL - 1) * 100;
+  document.getElementById('barFill').style.width = pct + '%';
+  document.getElementById('barTxt').textContent = 'Sezione ' + cur + ' di ' + TOTAL;
+  document.getElementById('btnBack').style.display = cur > 1 ? 'flex' : 'none';
+  document.getElementById('btnNext').textContent = cur === TOTAL ? '🎉 Fine lezione!' : 'Avanti →';
+}
+
+function go(dir) {
+  const n = cur + dir;
+  if (n >= 1 && n <= TOTAL) { cur = n; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+}
+
+function jump(n) { cur = n; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+// Quiz
+document.querySelectorAll('.qopt').forEach(btn => {
+  btn.addEventListener('click', function () {
+    const correct = this.dataset.correct === 'true';
+    const msg = this.dataset.msg;
+    const qid = this.dataset.qid;
+    const block = this.closest('.quiz-block');
+    block.querySelectorAll('.qopt').forEach(b => { b.disabled = true; b.style.cursor = 'default'; });
+    this.classList.add(correct ? 'ok' : 'fail');
+    if (!correct) { block.querySelectorAll('.qopt').forEach(b => { if (b.dataset.correct === 'true') b.classList.add('ok'); }); }
+    const fb = document.getElementById(qid);
+    fb.textContent = msg;
+    fb.className = 'quiz-fb show ' + (correct ? 'ok-fb' : 'fail-fb');
+  });
+});
+
+// Personaggi toggle
+function togglePg(card) {
+  card.classList.toggle('open');
+  const hint = card.querySelector('.pg-hint');
+  if (card.classList.contains('open')) {
+    hint.textContent = '👆 Clicca per chiudere';
+  } else {
+    hint.textContent = '👆 Clicca per saperne di più';
+  }
+}
+
+// Tema finale
+function scegliTema(card, nome) {
+  document.querySelectorAll('.tema-card').forEach(c => c.classList.remove('selected'));
+  card.classList.add('selected');
+  document.getElementById('temaBanner').style.display = 'block';
+  document.getElementById('temaLabel').textContent = nome;
+}
+
+// Checklist
+function toggleChk(li) { li.classList.toggle('chk'); }
+
+render();
+</script>
+</body>
+</html>
